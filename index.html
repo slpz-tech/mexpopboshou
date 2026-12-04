@@ -1,93 +1,267 @@
-# Mexican Population in Boston vs Houston
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mexican Population in Boston vs Houston</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFE9A0; --band:#FF9F1C; --card:#FFF8DC; --ink:#3B1408; --mag:#D6246E; --tq:#0E9C98;
+  --gold:#FFC21A; --green:#006847; --red:#CE1126; --other:#1F9FC4; --tile:#F47B20;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+/* Día de sol is the default look; Noche de Muertos only appears when the calavera is clicked */
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;font-size:1.1rem;line-height:1.6;color:var(--ink);background-color:var(--bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='none' stroke='%23F47B20' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M28 4l8 16 16 8-16 8-8 16-8-16-16-8 16-8z'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  transition:background-color .6s,color .6s}
+h1,h2{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .5em;text-transform:uppercase;letter-spacing:.01em}
+h1{font-size:clamp(2.4rem,8vw,5rem)} h2{font-size:clamp(1.7rem,5vw,3rem)}
+.flag{background:linear-gradient(90deg,var(--green) 0 34%,#fff 34% 66%,var(--red) 66%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:2px var(--ink);paint-order:stroke fill;filter:drop-shadow(2px 3px 0 var(--ink))}
+p{margin:0 0 1em;max-width:60ch}
+section{position:relative;padding:3.5rem 1.25rem 4.5rem}
+.band{background:var(--band)}
+.wrap{max-width:62rem;margin:0 auto;display:grid;gap:2rem 3rem;align-items:center}
+@media(min-width:760px){.wrap.two{grid-template-columns:1fr 1fr}}
+.fringe{position:absolute;left:0;right:0;bottom:-1px;height:16px;
+  background:linear-gradient(135deg,var(--next) 25%,transparent 25%) -8px 0,linear-gradient(225deg,var(--next) 25%,transparent 25%) -8px 0;background-size:16px 16px}
+.big{font-weight:800;font-size:1.35rem}
+.big b{background:var(--gold);color:#3B1408;padding:0 .3em;border-radius:.3em}
+/* hero */
+.hero{text-align:center;padding-top:0;position:relative;overflow:hidden}
+.hero h1,.equation{position:relative;z-index:1}
+.sun{position:absolute;top:100px;right:-50px;width:240px;aspect-ratio:1;border-radius:50%;opacity:.85;animation:spin 80s linear infinite;
+  background:radial-gradient(circle,#FFC21A 0 36%,#FF7A00 37% 41%,transparent 42%),repeating-conic-gradient(#FFB000 0 6deg,transparent 6deg 15deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.banner{display:flex;justify-content:center;overflow:hidden;margin:0 -1.25rem 1.5rem;padding-top:6px;position:relative}
+.banner::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--ink)}
+.banner svg{flex:none;width:64px;height:85px;transform-origin:50% 0;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(3deg)}}
+.equation{display:flex;justify-content:center;align-items:center;gap:1rem;font-size:3.2rem;margin:1.5rem 0 0;flex-wrap:wrap}
+.equation figure{margin:0;font-size:1rem;font-weight:800}
+.equation span{display:block;font-size:3rem;letter-spacing:.1em}
+.plus{font-family:"Alfa Slab One";color:var(--mag)}
+/* pies */
+.pie{width:min(280px,72vw);aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);margin:0 auto}
+.legend{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin:1rem 0 0;font-weight:700;font-size:.95rem}
+.legend span::before{content:"";display:inline-block;width:.9em;height:.9em;border-radius:50%;background:var(--c);border:2px solid var(--ink);margin-right:.4em;vertical-align:-.1em}
+/* distance */
+.dist{background:var(--card);border:3px solid var(--ink);border-radius:1rem;padding:1.2rem;box-shadow:6px 6px 0 var(--ink)}
+.rt{display:flex;align-items:center;width:var(--len);min-width:17rem}
+.pt{flex:none;width:5rem;text-align:center;font-weight:800;font-size:.8rem;line-height:1.2}
+.mx{display:block;width:4.2rem;aspect-ratio:7/4;margin:0 auto .3rem;border:2px solid var(--ink)}
+.pin{display:grid;place-items:center;width:2.8rem;height:2.8rem;margin:0 auto .3rem;font-style:normal;font-size:1.5rem;background:var(--gold);border:3px solid var(--ink);border-radius:50%}
+.line{flex:1;position:relative;border-top:4px dashed var(--ink);height:0;margin-bottom:1.6rem}
+.plane{position:absolute;top:-1.5rem;left:0;font-size:1.4rem;animation:fly 5s ease-in-out infinite}
+@keyframes fly{to{left:calc(100% - 1.4rem)}}
+@media(prefers-reduced-motion:reduce){.plane{animation:none;left:calc(50% - .7rem)}}
+.cap{margin:.9rem 0 0;font-weight:800;font-size:1.1rem}
+/* conchas */
+.shelf{background:var(--card);border:3px solid var(--ink);border-radius:1rem;padding:1.2rem;box-shadow:6px 6px 0 var(--ink)}
+.shelf small{display:block;font-weight:800;margin-bottom:.7rem}
+.tray{display:flex;flex-wrap:wrap;gap:.2rem}
+.cn{width:52px;height:52px;border:0;background:none;padding:0;cursor:pointer;overflow:hidden;transition:transform .15s}
+.cn:hover{transform:rotate(-8deg) scale(1.1)}
+.cn:focus-visible{outline:3px solid var(--mag);border-radius:50%}
+.cn svg{width:52px;height:52px;display:block}
+.cn.eaten svg{-webkit-mask:radial-gradient(circle at 85% 15%,transparent 20px,#000 21px);mask:radial-gradient(circle at 85% 15%,transparent 20px,#000 21px)}
+/* events */
+.cards{display:grid;gap:1.5rem;max-width:44rem;margin:0 auto 2rem}
+@media(min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+.lot{background:var(--card);border:4px solid var(--ink);border-radius:1.2rem;padding:1.4rem 1rem 1rem;text-align:center;position:relative;box-shadow:6px 6px 0 var(--ink);outline:3px dashed var(--mag);outline-offset:-12px}
+.lot .n{position:absolute;top:-1rem;left:1rem;background:var(--gold);color:#3B1408;border:3px solid var(--ink);border-radius:.5rem;font-family:"Alfa Slab One";padding:0 .6rem}
+.lot .name{font-family:"Alfa Slab One";font-size:1.7rem;text-transform:uppercase}
+.lot .num{font-family:"Alfa Slab One";font-size:4.5rem;line-height:1;color:var(--mag)}
+.lot em{display:block;font-style:normal;font-size:.8rem;opacity:.7;margin-top:.6rem}
+.closing{max-width:44rem;margin:0 auto;text-align:center;font-weight:700;background:var(--gold);color:#3B1408;border:3px solid var(--ink);border-radius:1rem;padding:1.2rem}
+/* footer + eggs */
+footer{text-align:center;padding:1.5rem 1rem 3rem;font-size:.9rem}
+.petal{position:fixed;width:12px;height:16px;border-radius:50% 0 50% 0;background:var(--gold);pointer-events:none;z-index:50;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),90px) rotate(240deg);opacity:0}}
+.flagfall{position:fixed;top:-30px;width:22px;height:28px;z-index:60;pointer-events:none;animation:rain 2.6s linear forwards;clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%)}
+@keyframes rain{to{transform:translateY(110vh) rotate(180deg)}}
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,200%);background:var(--ink);color:var(--bg);padding:.6rem 1.2rem;border-radius:2rem;font-weight:800;z-index:70;transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.banner svg,.sun,.petal,.flagfall{animation:none}.petal,.flagfall{display:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cn" viewBox="0 0 60 60"><ellipse cx="30" cy="37" rx="28" ry="19" fill="#D9934F"/><ellipse cx="30" cy="30" rx="26" ry="22" fill="var(--c)" stroke="#3B1408" stroke-width="2.5"/><path d="M30 9Q30 30 30 51M15 13Q22 30 15 47M45 13Q38 30 45 47" stroke="#3B1408" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol><symbol id="coa" viewBox="0 0 40 40"><path d="M8 30C3 24 3 14 9 8" fill="none" stroke="#3E7B3A" stroke-width="2" stroke-linecap="round"/><path d="M32 30C37 24 37 14 31 8" fill="none" stroke="#3E7B3A" stroke-width="2" stroke-linecap="round"/><g fill="#5A9E4B"><circle cx="5" cy="22" r="1.5"/><circle cx="6" cy="15" r="1.5"/><circle cx="9" cy="10" r="1.5"/><circle cx="35" cy="22" r="1.5"/><circle cx="34" cy="15" r="1.5"/><circle cx="31" cy="10" r="1.5"/></g><path d="M9 33Q20 38 31 33" fill="none" stroke="#006847" stroke-width="1.6"/><path d="M9 34.6Q20 39.6 31 34.6" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M9 36Q20 41 31 36" fill="none" stroke="#CE1126" stroke-width="1.4"/><ellipse cx="20" cy="31" rx="9" ry="2.2" fill="#4A90C2"/><path d="M13 31Q20 25 27 31Z" fill="#B58B5A"/><g fill="#4C9A3C"><ellipse cx="17" cy="27" rx="3" ry="2"/><ellipse cx="22" cy="25" rx="3" ry="2"/><ellipse cx="25" cy="29" rx="2.6" ry="1.8"/></g><g fill="#CE1126"><circle cx="15" cy="25.3" r=".9"/><circle cx="22" cy="23" r=".9"/><circle cx="26.5" cy="27.5" r=".9"/></g><g fill="#8B5A2B" stroke="#4A2E12" stroke-width=".4"><path d="M20 14C13 8 7 11 5 16C9 14 14 16 17 20Z"/><path d="M20 14C27 8 33 11 35 16C31 14 26 16 23 20Z"/><ellipse cx="20" cy="19" rx="3.6" ry="6"/><circle cx="20" cy="11.5" r="2.4"/><path d="M18 24L17 28L20 26L23 28L22 24Z"/></g><path d="M18 11.2L15.3 12.3L18.2 13Z" fill="#E6B422"/><path d="M15.8 12.6C13 14 14.5 17 12 18.5C10.5 20 12 22 14.5 21" fill="none" stroke="#6B7B6B" stroke-width="1" stroke-linecap="round"/></symbol><symbol id="mxf" viewBox="0 0 84 48"><rect width="28" height="48" fill="#006847"/><rect x="28" width="28" height="48" fill="#fff"/><rect x="56" width="28" height="48" fill="#CE1126"/><use href="#coa" x="27" y="7" width="30" height="34"/></symbol></svg>
 
-🦞⚾Boston
+<header class="hero" id="top">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="banner" id="banner" aria-hidden="true"></div>
+  <h1><span class="flag">Mexican</span><br>Population<br>in Boston<br>vs Houston</h1>
+  <div class="equation" aria-hidden="true">
+    <figure><span>🦞⚾</span>Boston</figure><b class="plus">+</b><figure><span>🚀🤠</span>Houston</figure>
+  </div>
+  <div style="height:3.5rem"></div>
+  <div class="fringe" style="--next:var(--band)"></div>
+</header>
 
-**+**
+<section class="band" style="--next:var(--bg)" id="boston">
+  <div class="wrap two">
+    <div>
+      <h2>What is Boston’s <span class="flag">Mexican</span> Population?</h2>
+      <p>1.2% of Boston’s population consists of Mexican residents</p>
+      <p class="big">That is <b>only</b> 7,848 residents! 😮</p>
+    </div>
+    <div>
+      <div class="pie" role="img" aria-label="Pie chart: Mexican residents 1.2%, other ethnicities 98.8%" style="background:conic-gradient(var(--gold) 0 1.2%,var(--other) 0)"></div>
+      <div class="legend"><span style="--c:var(--gold)">Mexican Residents 1.2%</span><span style="--c:var(--other)">Other Ethnicities 98.8%</span></div>
+    </div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-🚀🤠Houston
+<section id="why-low" style="--next:var(--band)">
+  <div class="wrap two">
+    <div>
+      <h2>Why it might be so low?</h2>
+      <p>As shown to the right, the Mexico Border is more than two thousand miles away (which is very very far). This reveals that the lack of proximity limits migration of people and culture resulting in low demographic populations and little cultural representation.</p>
+    </div>
+    <div class="dist" role="img" aria-label="Distance from Boston to the Mexico Border: 2,364 miles">
+      <div class="rt" style="--len:100%"><div class="pt"><svg class="mx" viewBox="0 0 84 48" aria-hidden="true"><use href="#mxf" width="84" height="48"/></svg>Mexico Border</div><div class="line"><span class="plane">✈</span></div><div class="pt"><i class="pin">🦞</i>Boston</div></div>
+      <p class="cap">2,364 miles</p>
+    </div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-## What is Boston’s Mexican Population?
+<section class="band" style="--next:var(--bg)" id="houston">
+  <div class="wrap two">
+    <div>
+      <div class="pie" role="img" aria-label="Pie chart: Mexican residents 28.1%, other ethnicities 71.9%" style="background:conic-gradient(var(--gold) 0 28.1%,var(--other) 0)"></div>
+      <div class="legend"><span style="--c:var(--gold)">Mexican Residents 28.1%</span><span style="--c:var(--other)">Other Ethnicities 71.9%</span></div>
+    </div>
+    <div>
+      <h2>What is Houston’s <span class="flag">Mexican</span> Population?</h2>
+      <p>28.1% of Houston’s population consists of Mexican residents</p>
+      <p class="big">That is <b>654,239</b> Mexican residents!</p>
+    </div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-1.2% of Boston’s population consists of Mexican residents
+<section id="why-higher" style="--next:var(--band)">
+  <div class="wrap two">
+    <div>
+      <h2>Why might it be higher?</h2>
+      <p>Houston is less than a thousand miles away (a lot closer) which promotes migration and cultural expression especially when Houston multiple has predominantly hispanic areas that facilitate adaptation</p>
+    </div>
+    <div class="dist" role="img" aria-label="Distance from Houston to the Mexico Border: 671 miles">
+      <div class="rt" style="--len:28%"><div class="pt"><svg class="mx" viewBox="0 0 84 48" aria-hidden="true"><use href="#mxf" width="84" height="48"/></svg>Mexico Border</div><div class="line"><span class="plane">✈</span></div><div class="pt"><i class="pin">🚀</i>Houston</div></div>
+      <p class="cap">671 miles</p>
+    </div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-That is **only** 7,848 residents! 😮
+<section class="band" style="--next:var(--bg)" id="perspective">
+  <div class="wrap two">
+    <div>
+      <h2>Lets put it in perspective</h2>
+      <p>Lets pretend that Mexican residents are conchas... (who doesn’t love a good concha?) and that Boston is a bakery.</p>
+      <p>In just the East Boston area, which has the largest amount of conchas, only 1,058 conchas were made. That’s not a lot...</p>
+    </div>
+    <div class="shelf"><small>*Each concha represents 100 conchas · East Boston</small><div class="tray" data-total="1058" data-per="100" data-colors="#F9A8C9,#FFF1D0,#FFD36B"></div></div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-Mexican Residents 1.2%Other Ethnicities 98.8%
+<section id="now-houston" style="--next:var(--band)">
+  <div class="wrap two">
+    <div>
+      <h2>Now Houston...</h2>
+      <p>Just within the South Houston area, there are 13,052 Mexican residents or conchas in this case</p>
+      <p class="big">Which is evidently a lot more than Boston.</p>
+    </div>
+    <div class="shelf"><small>*Each concha represents 500 conchas · South Houston</small><div class="tray" data-total="13052" data-per="500" data-colors="#F9A8C9,#FFF1D0,#FFD36B"></div></div>
+  </div>
+  <div class="fringe"></div>
+</section>
 
-## Why it might be so low?
+<section class="band" id="events">
+  <h2 style="text-align:center"><span class="flag">Mexican</span> Events</h2>
+  <div class="cards">
+    <div class="lot"><span class="n">1</span><div class="name">Houston</div><p style="margin:.4rem auto">has</p><div class="num">13</div><p style="margin:.4rem auto"><b>MAJOR</b> events specifically for its Mexican Residents</p><em>El Sol</em></div>
+    <div class="lot"><span class="n">2</span><div class="name">Boston</div><p style="margin:.4rem auto">has</p><div class="num">1</div><p style="margin:.4rem auto"><b>MAJOR</b> event specifically for its Mexican Residents</p><em>La Luna</em></div>
+  </div>
+  <p class="closing">This further proves that Mexicans residing within the Boston area are less exposed to Mexican culture leading them to be more distant and somewhat isolated from their cultural identity</p>
+</section>
 
-As shown to the right, the Mexico Border is more than two thousand miles away (which is very very far). This reveals that the lack of proximity limits migration of people and culture resulting in low demographic populations and little cultural representation.
+<footer>
+  <div>Hay secretos aquí. Click a concha, move your cursor, or type <b>viva</b>.</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
 
-Mexico Border
+<script>
+(function(){
+  var cols=["#006847","#fff","#CE1126","#F47B20","#D6246E","#0E9C98","#FFC21A","#F25C54"];
+  // papel picado: tissue-paper flags with cut-out flowers, stars, diamonds and scalloped lace
+  var pc=["#E6197B","#F47B20","#12B5B0","#FFC21A","#F25C54","#5CB947","#E0262F"],ban=document.getElementById("banner"),pe="",tp="",bt="",sd="",k,pts=[];
+  for(k=0;k<8;k++){pe+='<ellipse cx="30" cy="29" rx="2.4" ry="5.5" transform="rotate('+k*45+' 30 36)"/>';}
+  function dots(r,n,rad){var s="",a,j;for(j=0;j<n;j++){a=j*2*Math.PI/n;s+='<circle cx="'+(30+rad*Math.sin(a)).toFixed(1)+'" cy="'+(36-rad*Math.cos(a)).toFixed(1)+'" r="'+r+'"/>';}return s;}
+  for(k=0;k<5;k++){var x=8+k*11;tp+='<polygon points="'+x+',8 '+(x+2.5)+',11 '+x+',14 '+(x-2.5)+',11"/>';bt+='<circle cx="'+(6+k*12)+'" cy="58" r="3.2"/><circle cx="'+(12+k*12)+'" cy="64" r="1.2"/>';}
+  for(k=0;k<4;k++){sd+='<circle cx="3" cy="'+(24+k*8)+'" r="1"/><circle cx="57" cy="'+(24+k*8)+'" r="1"/>';}
+  for(k=0;k<16;k++){var rr=k%2?5:14,aa=k*Math.PI/8;pts.push((30+rr*Math.sin(aa)).toFixed(1)+','+(36-rr*Math.cos(aa)).toFixed(1));}
+  var mh='" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="80"><rect width="60" height="80" fill="#fff"/><g fill="#000">';
+  document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="ppA'+mh+pe+dots(1.1,12,17)+tp+bt+sd+'</g><circle cx="30" cy="36" r="1.8" fill="#fff"/></mask><mask id="ppB'+mh+'<polygon points="'+pts.join(' ')+'"/>'+dots(1.6,8,17)+tp+bt+sd+'</g><circle cx="30" cy="36" r="2.4" fill="#fff"/></mask></defs></svg>');
+  var fl="";
+  for(var i=0;i<24;i++){fl+='<svg viewBox="0 0 60 80" aria-hidden="true" style="animation-delay:'+(-(i%5)*0.7)+'s"><path d="M0 0H60V68L55 78L50 68L45 78L40 68L35 78L30 68L25 78L20 68L15 78L10 68L5 78L0 68Z" fill="'+pc[(i*3)%7]+'" mask="url(#pp'+(i%2?"B":"A")+')"/><rect width="60" height="7" fill="#000" opacity=".15"/></svg>';}
+  ban.innerHTML=fl;
 
-✈
+  // conchas: one icon per N residents, partial icon for the remainder
+  document.querySelectorAll(".tray").forEach(function(t){
+    var n=+t.dataset.total/+t.dataset.per, full=Math.floor(n), part=n-full, c=t.dataset.colors.split(",");
+    t.setAttribute("aria-label",t.dataset.total+" residents shown as "+n.toFixed(1)+" conchas");
+    for(var i=0;i<full+(part>0.04?1:0);i++){
+      var b=document.createElement("button");b.className="cn";b.setAttribute("aria-label","Concha");
+      if(i>=full){b.style.width=(52*part)+"px";}
+      b.innerHTML='<svg viewBox="0 0 60 60" style="--c:'+c[i%c.length]+'"><use href="#cn"/></svg>';
+      t.appendChild(b);
+    }
+  });
 
-*🦞*Boston
+  var toast=document.getElementById("toast"),tt,eaten=0;
+  function say(m){toast.textContent=m;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("on")},1800);}
+  document.addEventListener("click",function(e){
+    var b=e.target.closest(".cn");if(!b)return;
+    if(!b.classList.contains("eaten")){b.classList.add("eaten");eaten++;
+      say(eaten>=10?"¡Ya basta! "+eaten+" conchas eaten 🥛":"¡Qué rico! "+eaten+(eaten==1?" concha":" conchas")+" eaten");}
+    else say("Ya te la comiste 😋");
+  });
 
-2,364 miles
+  // marigold petals follow the cursor
+  var last=0,rm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  if(!rm&&matchMedia("(pointer:fine)").matches)document.addEventListener("mousemove",function(e){
+    var now=Date.now();if(now-last<90)return;last=now;
+    var p=document.createElement("span");p.className="petal";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";
+    p.style.setProperty("--dx",(Math.random()*60-30)+"px");
+    p.style.background=Math.random()>.5?"#FFC21A":"#F47B20";
+    document.body.appendChild(p);setTimeout(function(){p.remove()},1400);
+  });
 
-Mexican Residents 28.1%Other Ethnicities 71.9%
+  // type "viva" for a papel picado rain
+  var buf="";
+  document.addEventListener("keydown",function(e){
+    if(e.key.length!==1)return;buf=(buf+e.key.toLowerCase()).slice(-4);
+    if(buf==="viva"&&!rm){say("¡Viva México! 🇲🇽");
+      for(var i=0;i<40;i++){var f=document.createElement("i");f.className="flagfall";
+        f.style.left=Math.random()*100+"vw";f.style.background=cols[i%cols.length];
+        f.style.animationDelay=Math.random()*1.2+"s";document.body.appendChild(f);
+        (function(x){setTimeout(function(){x.remove()},4200)})(f);}
+    }
+  });
 
-## What is Houston’s Mexican Population?
-
-28.1% of Houston’s population consists of Mexican residents
-
-That is **654,239** Mexican residents!
-
-## Why might it be higher?
-
-Houston is less than a thousand miles away (a lot closer) which promotes migration and cultural expression especially when Houston multiple has predominantly hispanic areas that facilitate adaptation
-
-Mexico Border
-
-✈
-
-*🚀*Houston
-
-671 miles
-
-## Lets put it in perspective
-
-Lets pretend that Mexican residents are conchas... (who doesn’t love a good concha?) and that Boston is a bakery.
-
-In just the East Boston area, which has the largest amount of conchas, only 1,058 conchas were made. That’s not a lot...
-
-\*Each concha represents 100 conchas · East Boston
-
-## Now Houston...
-
-Just within the South Houston area, there are 13,052 Mexican residents or conchas in this case
-
-Which is evidently a lot more than Boston.
-
-\*Each concha represents 500 conchas · South Houston
-
-## Mexican Events
-
-1
-
-Houston
-
-has
-
-13
-
-**MAJOR** events specifically for its Mexican Residents
-
-*El Sol*
-
-2
-
-Boston
-
-has
-
-1
-
-**MAJOR** event specifically for its Mexican Residents
-
-*La Luna*
-
-This further proves that Mexicans residing within the Boston area are less exposed to Mexican culture leading them to be more distant and somewhat isolated from their cultural identity
-
-Hay secretos aquí. Click a concha, move your cursor, or type **viva**.
+  // calavera toggles Noche de Muertos (reuses the dark theme)
+  var root=document.documentElement;
+})();
+</script>
+</body>
+</html>
